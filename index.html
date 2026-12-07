@@ -534,10 +534,35 @@ body.mc-blur svg text.mc-sensitive,body.mc-blur svg text[data-mc-sensitive]{fill
 body.mc-blur input.reply,body.mc-blur textarea{filter:blur(8px);pointer-events:none;user-select:none;color:transparent}
 body.mc-blur #keyGate,body.mc-blur #keyGate *{color:inherit !important;-webkit-text-fill-color:currentColor !important;filter:none !important;pointer-events:auto !important;user-select:auto !important}
 body.mc-blur #keyGate::after,body.mc-blur #keyGate *::after{content:none !important;display:none !important}
+
+/* Content Review tab (Dec 7 2026) */
+.ct-top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:4px 0 14px}
+.ct-stat{display:inline-flex;gap:6px;align-items:baseline;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);font-size:13px}.ct-stat b{font:700 18px var(--font-mono)}
+.ct-stat.rev{border-color:var(--pink);color:var(--pink)}.ct-stat.sch{border-color:var(--good);color:var(--good)}.ct-stat.hld{border-color:var(--warn);color:var(--warn)}
+.ct-wk{margin:26px 0 6px;font:700 15px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.ct-wk small{font:500 12.5px var(--font-ui);letter-spacing:0;text-transform:none;color:var(--muted)}
+.ct-day{margin:16px 0 8px;font:700 14px var(--font-ui);color:var(--text);padding-bottom:4px;border-bottom:1px solid var(--line-soft)}.ct-day i{font-style:normal;margin-left:8px;font-size:11.5px;padding:1px 8px;border-radius:999px;background:var(--accent);color:var(--btn-ink,#fff)}
+.ct-grid{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:14px}
+.ct-card{display:flex;gap:14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);min-width:0}
+.ct-card.st-review{border-color:color-mix(in oklab,var(--pink) 60%,var(--line))}.ct-card.st-sched{border-color:color-mix(in oklab,var(--good) 55%,var(--line))}.ct-card.st-held{border-color:var(--warn)}.ct-card.st-approved{border-color:var(--good)}.ct-card.st-swap{border-color:var(--accent)}
+.ct-media{flex:0 0 132px;min-width:0}.ct-media .main{position:relative;display:block;width:132px;aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:var(--surface-2);border:1px solid var(--line-soft);color:var(--muted);text-decoration:none}
+.ct-media img{width:100%;height:100%;object-fit:cover;display:block}.ct-media .none{display:flex;align-items:center;justify-content:center;height:100%;padding:8px;text-align:center;font-size:12px}
+.ct-media .kind{position:absolute;left:6px;bottom:6px;padding:1px 7px;border-radius:999px;background:rgba(0,0,0,.66);color:#fff;font:600 11px var(--font-ui)}
+.ct-media .play{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}
+.ct-strip{display:flex;gap:4px;margin-top:4px}.ct-strip img{width:42px;height:52px;object-fit:cover;border-radius:5px;border:1px solid var(--line-soft)}
+.ct-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+.ct-when{font:700 13px var(--font-mono);letter-spacing:.02em}.ct-chips{display:flex;flex-wrap:wrap;gap:5px}.ct-chip{font-size:11.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2)}.ct-chip.bot{border-color:var(--accent);color:var(--accent-ink)}
+.ct-state{align-self:flex-start;font:700 11.5px var(--font-mono);letter-spacing:.06em;padding:3px 9px;border-radius:8px;border:1px solid}
+.ct-state.review{color:var(--pink);border-color:var(--pink)}.ct-state.sched,.ct-state.approved{color:var(--good);border-color:var(--good)}.ct-state.held{color:var(--warn);border-color:var(--warn)}.ct-state.swap{color:var(--accent-ink);border-color:var(--accent)}
+.ct-title{font-weight:700;font-size:14.5px}.ct-cap{white-space:pre-wrap;font-size:13.5px;line-height:1.45;max-height:9.5em;overflow:auto;overflow-wrap:anywhere}
+.ct-meta{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}.ct-meta a{color:var(--accent-ink)}.ct-note{font-size:12.5px;color:var(--muted);font-style:italic}.ct-late{font-size:12px;color:var(--crit);font-weight:700}
+.ct-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto}.ct-acts input{flex:1 1 130px;min-width:0}.ct-acts .btn{padding:6px 12px;font-size:13px}.ct-acts .btn.hold{border-color:var(--warn);color:var(--warn)}.ct-acts .btn.swap{border-color:var(--accent);color:var(--accent-ink)}
+.ct-msg{font-size:12.5px}.ct-msg.bad{color:var(--crit)}.ct-msg.ok{color:var(--good)}
+.ct-card details summary{cursor:pointer;font-size:12.5px;color:var(--accent-ink)}
+@media (max-width:640px){.ct-card{flex-direction:column}.ct-media{flex:none}.ct-media .main{width:100%;max-width:260px}.ct-grid{grid-template-columns:1fr}}
 </style></head><body class="t-today"><script>try{if(localStorage.getItem("mcBlurMode")==="1")document.body.classList.add("mc-blur")}catch(e){}</script><main>
 <nav class="mcnav" aria-label="Mission Control">
   <div class="mcnav-row">
-    <div class="tabs" role="tablist" aria-label="Sections"><button type="button" role="tab" data-tab="today" aria-selected="true"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.25"/><path d="M12 3.5v1.8M12 18.7v1.8M3.5 12h1.8M18.7 12h1.8M6.1 6.1l1.3 1.3M16.6 16.6l1.3 1.3M17.9 6.1l-1.3 1.3M7.4 16.6l-1.3 1.3"/></svg><span class="tab-label">Today</span><span class="tcount red" id="todayTabCount" hidden></span></button><button type="button" role="tab" data-tab="villas" aria-selected="false"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21V10.5"/><path d="M12 11c-1.2-3.2-4.6-4.6-7.2-3.6 1.8.6 3.2 2.2 3.6 4.2"/><path d="M12 11c1.2-3.2 4.6-4.6 7.2-3.6-1.8.6-3.2 2.2-3.6 4.2"/><path d="M12 12.2c-2.6.2-4.4 1.6-5.4 3.6M12 12.2c2.6.2 4.4 1.6 5.4 3.6"/></svg><span class="tab-label">Villas</span></button><button type="button" role="tab" data-tab="money" aria-selected="false"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="7" rx="7" ry="2.6"/><path d="M5 7v4.2c0 1.5 3.1 2.6 7 2.6s7-1.1 7-2.6V7"/><path d="M5 11.2v4.2c0 1.5 3.1 2.6 7 2.6s7-1.1 7-2.6v-4.2"/></svg><span class="tab-label">Money</span></button><button type="button" role="tab" data-tab="cash" aria-selected="false"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="6.5" width="17" height="11" rx="2"/><circle cx="12" cy="12" r="2.2"/><path d="M6.2 9.2v5.6M17.8 9.2v5.6"/></svg><span class="tab-label">Cash</span></button><button type="button" role="tab" data-tab="ads" aria-selected="false"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 10.2v3.6c0 .7.6 1.3 1.3 1.3H8.2L13 19V5L8.2 9H6.3C5.6 9 5 9.5 5 10.2z"/><path d="M16.2 9.4a3 3 0 0 1 0 5.2"/><path d="M18.2 7.5a5.4 5.4 0 0 1 0 9"/></svg><span class="tab-label">Ads</span></button><button type="button" role="tab" data-tab="growth" aria-selected="false"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 16.5 9.5 11l3.8 3.2L20 7"/><path d="M14.5 7H20v5.5"/></svg><span class="tab-label">Growth</span></button><button type="button" role="tab" data-tab="helpdesk" aria-selected="false"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 13a7.5 7.5 0 0 1 15 0"/><path d="M4.5 13v3.2A2.2 2.2 0 0 0 6.7 18.4H8v-5.6H6.6"/><path d="M19.5 13v3.2a2.2 2.2 0 0 1-2.2 2.2H16v-5.6h1.4"/><path d="M12 18.4v1.2a1.8 1.8 0 0 0 1.8 1.8H16"/></svg><span class="tab-label">Si Helpdesk</span><span class="tcount hdcrit" id="hdTabCrit" hidden title="Critical tickets"></span><span class="tcount hdconc" id="hdTabConc" hidden title="Concerning tickets"></span></button><button type="button" role="tab" data-tab="org" aria-selected="false"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="5" r="2"/><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="18.5" r="2"/><path d="M12 7v3.2M12 10.2H7.2L6 16.5M12 10.2h4.8L18 16.5"/></svg><span class="tab-label">Org &amp; Systems</span><span class="tcount" id="orgTabCount" hidden></span></button><button type="button" role="tab" data-tab="activity" aria-selected="false"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 3 5.5 13.5H12l-1 7.5L18.5 10H12l1-7z"/></svg><span class="tab-label">Activity</span></button><button type="button" role="tab" data-tab="routines" aria-selected="false"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.25"/><path d="M12 7.4V12l3.2 2"/></svg><span class="tab-label">Routines</span><span class="tcount" id="rtTabCount" hidden></span></button></div>
+    <div class="tabs" role="tablist" aria-label="Sections"><button type="button" role="tab" data-tab="today" aria-selected="true"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.25"/><path d="M12 3.5v1.8M12 18.7v1.8M3.5 12h1.8M18.7 12h1.8M6.1 6.1l1.3 1.3M16.6 16.6l1.3 1.3M17.9 6.1l-1.3 1.3M7.4 16.6l-1.3 1.3"/></svg><span class="tab-label">Today</span><span class="tcount red" id="todayTabCount" hidden></span></button><button type="button" role="tab" data-tab="content" aria-selected="false"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4.5" width="16" height="15" rx="2"/><path d="M4 9.5h16M8.5 14l2 2 4.5-4.5"/></svg><span class="tab-label">Content</span><span class="tcount" id="contentTabCount" hidden></span></button><button type="button" role="tab" data-tab="villas" aria-selected="false"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21V10.5"/><path d="M12 11c-1.2-3.2-4.6-4.6-7.2-3.6 1.8.6 3.2 2.2 3.6 4.2"/><path d="M12 11c1.2-3.2 4.6-4.6 7.2-3.6-1.8.6-3.2 2.2-3.6 4.2"/><path d="M12 12.2c-2.6.2-4.4 1.6-5.4 3.6M12 12.2c2.6.2 4.4 1.6 5.4 3.6"/></svg><span class="tab-label">Villas</span></button><button type="button" role="tab" data-tab="money" aria-selected="false"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="7" rx="7" ry="2.6"/><path d="M5 7v4.2c0 1.5 3.1 2.6 7 2.6s7-1.1 7-2.6V7"/><path d="M5 11.2v4.2c0 1.5 3.1 2.6 7 2.6s7-1.1 7-2.6v-4.2"/></svg><span class="tab-label">Money</span></button><button type="button" role="tab" data-tab="cash" aria-selected="false"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="6.5" width="17" height="11" rx="2"/><circle cx="12" cy="12" r="2.2"/><path d="M6.2 9.2v5.6M17.8 9.2v5.6"/></svg><span class="tab-label">Cash</span></button><button type="button" role="tab" data-tab="ads" aria-selected="false"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 10.2v3.6c0 .7.6 1.3 1.3 1.3H8.2L13 19V5L8.2 9H6.3C5.6 9 5 9.5 5 10.2z"/><path d="M16.2 9.4a3 3 0 0 1 0 5.2"/><path d="M18.2 7.5a5.4 5.4 0 0 1 0 9"/></svg><span class="tab-label">Ads</span></button><button type="button" role="tab" data-tab="growth" aria-selected="false"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 16.5 9.5 11l3.8 3.2L20 7"/><path d="M14.5 7H20v5.5"/></svg><span class="tab-label">Growth</span></button><button type="button" role="tab" data-tab="helpdesk" aria-selected="false"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 13a7.5 7.5 0 0 1 15 0"/><path d="M4.5 13v3.2A2.2 2.2 0 0 0 6.7 18.4H8v-5.6H6.6"/><path d="M19.5 13v3.2a2.2 2.2 0 0 1-2.2 2.2H16v-5.6h1.4"/><path d="M12 18.4v1.2a1.8 1.8 0 0 0 1.8 1.8H16"/></svg><span class="tab-label">Si Helpdesk</span><span class="tcount hdcrit" id="hdTabCrit" hidden title="Critical tickets"></span><span class="tcount hdconc" id="hdTabConc" hidden title="Concerning tickets"></span></button><button type="button" role="tab" data-tab="org" aria-selected="false"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="5" r="2"/><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="18.5" r="2"/><path d="M12 7v3.2M12 10.2H7.2L6 16.5M12 10.2h4.8L18 16.5"/></svg><span class="tab-label">Org &amp; Systems</span><span class="tcount" id="orgTabCount" hidden></span></button><button type="button" role="tab" data-tab="activity" aria-selected="false"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 3 5.5 13.5H12l-1 7.5L18.5 10H12l1-7z"/></svg><span class="tab-label">Activity</span></button><button type="button" role="tab" data-tab="routines" aria-selected="false"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.25"/><path d="M12 7.4V12l3.2 2"/></svg><span class="tab-label">Routines</span><span class="tcount" id="rtTabCount" hidden></span></button></div>
     <div class="mcnav-side">
     <button type="button" class="blur-toggle" id="blurMode" aria-pressed="false" aria-keyshortcuts="Shift+B" title="Blur mode (Shift+B). Hides amounts, names, emails, phone numbers, and private text for screenshots.">
       <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.4"/><path d="M4 5.5 19 18.5"/></svg>
@@ -644,6 +669,7 @@ body.mc-blur #keyGate::after,body.mc-blur #keyGate *::after{content:none !import
     <section><details id="archWrap"><summary id="archSum">Resolved / Archive</summary><p class="cap">Every item that left the list, newest first, by its ID. Type a number (176 or #176) for that item, or words to search titles and notes.</p><input id="archQ" type="search" placeholder="Search by #ID or words" autocomplete="off" aria-label="Search resolved items"><div id="archList"></div></details></section>
     <section><h2>Bot activity by hour, last 7 days</h2><p class="cap" id="hcap"></p><div class="hm" id="heat"></div></section>
 </div>
+<div id="tabContent" class="big tabpane" hidden></div>
 <div id="tabRoutines" class="big tabpane" hidden></div>
 <div id="tabOrg" hidden>
 <div class="og-top"><div class="og-stats" id="orgStats"></div><div class="og-ctl"><div class="seg" id="orgView" role="group" aria-label="Seats shown"><button type="button" data-v="heads" aria-pressed="false">Heads only</button><button type="button" data-v="all" aria-pressed="true">Show all</button></div><button type="button" class="pill" id="orgRefresh">↻ Refresh</button></div></div>
@@ -2045,7 +2071,7 @@ setInterval(() => { if (!document.querySelector("input.reply:focus")) load().cat
 // org-refresh.js / the mc-sync daemon). Tab chosen by #...&tab=org (fragment only, never sent anywhere).
 const O = { d: null, view: ST.get("mcOrgView") || "all", loading: false };
 const hashP = () => new URLSearchParams(location.hash.slice(1));
-const TABS = { today: "tabToday", villas: "tabVillas", money: "tabMoney", cash: "tabCash", ads: "tabAds", growth: "tabGrowth", helpdesk: "tabHelpdesk", org: "tabOrg", activity: "tabActivity", routines: "tabRoutines" };
+const TABS = { today: "tabToday", villas: "tabVillas", money: "tabMoney", cash: "tabCash", ads: "tabAds", growth: "tabGrowth", helpdesk: "tabHelpdesk", org: "tabOrg", activity: "tabActivity", routines: "tabRoutines", content: "tabContent" };
 const tabFromHash = () => { const t = hashP().get("tab"); return TABS[t] ? t : "today"; };
 function setTab(t, push) {
   if (!TABS[t]) t = "today";
@@ -2055,6 +2081,7 @@ function setTab(t, push) {
   if (push) { const p = hashP(); if (t !== "today") p.set("tab", t); else p.delete("tab"); history.replaceState(null, "", "#" + p.toString()); window.scrollTo({ top: 0 }); }
   if (t === "org" && !O.d) loadOrg();
   if (t === "routines") renderRoutines(true);
+  if (t === "content" && typeof loadContent === "function") loadContent();
 }
 const fmtK = (k, n) => n === null || n === undefined ? "unknown" : k.fmt === "tt" ? "TT$" + Number(n).toLocaleString("en-US")
   : k.fmt === "usd" ? "US$" + Number(n).toLocaleString("en-US") : k.fmt === "pct" ? n + "%" : Number(n).toLocaleString("en-US");
@@ -2153,5 +2180,119 @@ window.addEventListener("hashchange", () => setTab(tabFromHash()));
 setTab(tabFromHash());
 if (MCKEY) loadOrg();   // also fills the tab's waiting badge
 setInterval(() => { if (!document.hidden && !$("tabOrg").hidden) loadOrg(); }, 5 * 60 * 1000);
+</script>
+<script>
+// ---- Content Review tab (Dec 7 2026). Data: GET /content (posts pushed by the box: content-add.js; taps in "decisions").
+// Taps: POST /content-decide {id, action: Approve|Swap|Hold|Undo, note} -> the same JARVIS webhook as Waiting on me, one post only.
+const C = { d: null, loading: false, filter: ST.get("mcContentFilter") || "all", busy: new Set(), msg: {} };
+const CT_ASTNOW = () => new Date().toLocaleString("sv-SE", { timeZone: "America/Port_of_Spain" }).slice(0, 16); // "YYYY-MM-DD HH:MM"
+const ctDayOf = (s) => new Date(s + "T12:00:00Z");
+const ctDay = (s) => ctDayOf(s).toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+const ctMon = (s) => { const d = ctDayOf(s), k = (d.getUTCDay() + 6) % 7; return new Date(d.getTime() - k * 864e5).toISOString().slice(0, 10); };
+const ctTime = (t) => { const [h, m] = String(t || "09:00").split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+const ctDec = (p) => (C.d && C.d.decisions || {})[p.id] || null;
+function ctState(p) {
+  const d = ctDec(p);
+  if (d) return d.action === "Approve" ? "approved" : d.action === "Hold" ? "held" : "swap";
+  return p.mode === "prescheduled" ? "sched" : "review";
+}
+const CT_LABEL = { review: "WAITING FOR YOUR REVIEW", sched: "SCHEDULED \u00b7 POSTS UNLESS HELD", approved: "APPROVED", held: "HELD \u00b7 WILL NOT POST", swap: "SWAP REQUESTED" };
+function ctMedia(p) {
+  const m = p.media || {}, th = m.thumbs || [], link = m.url && /^https?:/.test(m.url) ? m.url : "";
+  const kind = m.kind === "video" ? "Video" : m.kind === "carousel" ? `Carousel \u00b7 ${m.slides || th.length} slides` : "Image";
+  const inner = th.length ? `<img src="${esc(th[0])}" alt="Preview of ${esc(p.title || "post")}" referrerpolicy="no-referrer">` : `<div class="none">${m.kind === "video" ? "Video, no preview on file" : "No preview"}${m.name ? `<br>${esc(m.name)}` : ""}</div>`;
+  const badge = `<span class="kind">${esc(kind)}</span>${m.kind === "video" ? `<span class="play" aria-hidden="true">\u25b6</span>` : ""}`;
+  const main = link ? `<a class="main" href="${esc(link)}" target="_blank" rel="noreferrer noopener" title="${m.kind === "video" ? "Play the video" : "Open the media"}">${inner}${badge}</a>` : `<div class="main">${inner}${badge}</div>`;
+  return `<div class="ct-media">${main}${th.length > 1 ? `<div class="ct-strip">${th.slice(1).map((t) => `<img src="${esc(t)}" alt="" referrerpolicy="no-referrer">`).join("")}</div>` : ""}</div>`;
+}
+function ctCard(p) {
+  const st = ctState(p), d = ctDec(p), when = `${ctDay(p.date)} \u00b7 ${ctTime(p.time)} AST`;
+  const caps = p.captions && Object.keys(p.captions).length ? p.captions : null;
+  const texts = caps ? [...new Set(Object.values(caps))] : [p.caption];
+  const capHtml = sens(`<div class="ct-cap">${esc(caps ? caps[p.platforms[0]] || p.caption : p.caption)}</div>`, "text");
+  const more = caps && texts.length > 1 ? `<details><summary>Captions for the other platforms</summary>${p.platforms.slice(1).map((pl) => `<div class="ct-meta" style="margin-top:6px"><b>${esc(pl)}</b></div>${sens(`<div class="ct-cap">${esc(caps[pl] || "")}</div>`, "text")}`).join("")}</details>` : "";
+  const links = [];
+  if (p.source_url) links.push(`<a href="${esc(p.source_url)}" target="_blank" rel="noreferrer noopener">${esc(p.source_label || "Source")}</a>`);
+  else if (p.source_label) links.push(esc(p.source_label));
+  for (const l of p.links || []) links.push(`<a href="${esc(l.url)}" target="_blank" rel="noreferrer noopener">${esc(l.label)}</a>`);
+  const blot = p.mode === "prescheduled" ? (p.blotato ? `Blotato: queued #${esc(p.blotato)}` : "Blotato: not queued yet") : "";
+  const late = !d && p.date + " " + p.time < CT_ASTNOW() && !p.alt ? `<div class="ct-late">${p.mode === "prescheduled" ? "Slot time has passed; Villas Organic posts it unless held" : "The slot time has passed; approve to post later today"}</div>` : "";
+  const busy = C.busy.has(p.id), id = esc(p.id), m = C.msg[p.id];
+  const btn = (a, cls, txt) => `<button type="button" class="btn ${cls}" data-ct="${a}" data-id="${id}" ${busy ? "disabled" : ""}>${txt}</button>`;
+  const acts = d ? `${btn("Undo", "", "Undo")}` : p.mode === "prescheduled" ? `${btn("Hold", "hold", "Hold")}${btn("Swap", "swap", "Swap")}` : `${btn("Approve", "appr", "Approve")}${btn("Swap", "swap", "Swap")}${btn("Hold", "hold", "Hold")}`;
+  return `<article class="ct-card st-${st}" data-id="${id}">${ctMedia(p)}<div class="ct-body">
+    <div class="ct-when">${esc(p.alt ? "Unused draft" : when)}${p.alt && p.alt_for ? ` <span class="ct-meta">${esc(p.alt_for)}</span>` : ""}</div>
+    <div class="ct-chips">${p.platforms.map((x) => `<span class="ct-chip">${esc(x)}</span>`).join("")}<span class="ct-chip bot">${esc(p.bot)}</span></div>
+    <div class="ct-state ${st}">${CT_LABEL[st]}${d ? ` \u00b7 ${esc(new Date(d.at).toLocaleString("en-US", { timeZone: "America/Port_of_Spain", weekday: "short", hour: "numeric", minute: "2-digit" }))} AST` : ""}</div>
+    ${d && d.note ? `<div class="ct-note">Your note: ${esc(d.note)}</div>` : ""}
+    ${p.title ? `<div class="ct-title">${esc(p.title)}</div>` : ""}${capHtml}${more}
+    ${p.note ? `<div class="ct-note">${esc(p.note)}</div>` : ""}${late}
+    <div class="ct-meta">${[...links, blot].filter(Boolean).map((x) => `<span>${x}</span>`).join("")}</div>
+    <div class="ct-acts">${d ? "" : `<input class="reply" type="text" data-ctnote="${id}" maxlength="300" placeholder="Note (optional)" aria-label="Note for ${esc(p.bot)}" ${busy ? "disabled" : ""}>`}${acts}</div>
+    <div class="ct-msg ${m && m.bad ? "bad" : "ok"}" role="status">${m ? esc(m.t) : ""}</div></div></article>`;
+}
+function renderContent() {
+  const el = $("tabContent"); if (!C.d) return;
+  const all = (C.d.posts || []).slice(), sts = all.map((p) => ctState(p));
+  const n = (s) => all.filter((p, i) => sts[i] === s && !p.alt).length;
+  const review = n("review"), sched = n("sched"), held = n("held"), swap = n("swap"), appr = n("approved");
+  $("contentTabCount").textContent = review || ""; $("contentTabCount").hidden = !review;
+  const today = CT_ASTNOW().slice(0, 10), curWk = ctMon(today);
+  const keep = (p) => C.filter === "all" || (C.filter === "review" ? !ctDec(p) : true);
+  const live = all.filter((p) => !p.alt && keep(p)), alts = all.filter((p) => p.alt && keep(p));
+  const wks = {}; for (const p of live) (wks[ctMon(p.date)] = wks[ctMon(p.date)] || []).push(p);
+  const order = (a, b) => (a.date + a.time).localeCompare(b.date + b.time) || a.platforms[0].localeCompare(b.platforms[0]);
+  const wkHtml = (wk, ps) => {
+    const days = {}; for (const p of ps.sort(order)) (days[p.date] = days[p.date] || []).push(p);
+    const end = new Date(ctDayOf(wk).getTime() + 6 * 864e5).toISOString().slice(0, 10);
+    const rv = ps.filter((p) => ctState(p) === "review").length, sc = ps.filter((p) => ctState(p) === "sched").length;
+    return `<div class="ct-wk"><span>${wk === curWk ? "This week" : wk > curWk ? (ctMon(new Date(ctDayOf(curWk).getTime() + 7 * 864e5).toISOString().slice(0, 10)) === wk ? "Next week" : "Later") : "Earlier"} \u00b7 ${ctDay(wk)} \u2013 ${ctDay(end)}</span><small>${ps.length} posts${rv ? ` \u00b7 ${rv} to review` : ""}${sc ? ` \u00b7 ${sc} scheduled` : ""}</small></div>` +
+      Object.keys(days).sort().map((dt) => `<div class="ct-day">${esc(ctDay(dt))}${dt === today ? "<i>today</i>" : ""}</div><div class="ct-grid">${days[dt].map(ctCard).join("")}</div>`).join("");
+  };
+  const keys = Object.keys(wks).sort(), up = keys.filter((k) => k >= curWk), past = keys.filter((k) => k < curWk).reverse();
+  const stat = (cls, b, t) => `<span class="ct-stat ${cls}"><b>${b}</b>${t}</span>`;
+  el.innerHTML = `<section><h2>Content review</h2>
+    <p class="cap">Every pending organic post from every bot, in one place. <b>Review</b> cards wait for your tap. <b>Scheduled</b> cards (Villas Organic, standing approval) post by default unless you tap <b>Hold</b>. A tap counts for that one post only and is sent straight to the owning bot. Times are AST.</p>
+    <div class="ct-top">${stat("rev", review, "to review")}${stat("sch", sched, "scheduled, post unless held")}${appr ? stat("", appr, "approved") : ""}${held ? stat("hld", held, "held") : ""}${swap ? stat("", swap, "swap requested") : ""}
+      <div class="viewseg" role="group" aria-label="Which posts"><button type="button" data-ctf="all" aria-pressed="${C.filter === "all"}">All</button><button type="button" data-ctf="review" aria-pressed="${C.filter === "review"}">No decision yet</button></div>
+      <button type="button" class="btn" id="ctRefresh">\u21bb Refresh</button><span class="cap" id="ctAsOf">${C.d.updated_at ? "Posts loaded " + esc(new Date(C.d.updated_at).toLocaleString("en-US", { timeZone: "America/Port_of_Spain", weekday: "short", hour: "numeric", minute: "2-digit" })) + " AST" : ""}</span></div>
+    ${all.length ? "" : `<p class="cap">No posts loaded yet. Bots add them with <code>node content-add.js</code> (see CONTENT.md).</p>`}
+    ${up.map((k) => wkHtml(k, wks[k])).join("")}
+    ${alts.length ? `<div class="ct-wk"><span>Alternatives</span><small>${alts.length} unused drafts you can swap in</small></div><div class="ct-grid">${alts.sort(order).map(ctCard).join("")}</div>` : ""}
+    ${past.length ? `<details style="margin-top:22px"><summary class="cap" style="cursor:pointer">Earlier weeks (${past.reduce((a, k) => a + wks[k].length, 0)} posts)</summary>${past.map((k) => wkHtml(k, wks[k])).join("")}</details>` : ""}
+  </section>`;
+}
+async function loadContent() {
+  if (!MCKEY || C.loading) return;
+  C.loading = true;
+  try {
+    const r = await api("content");
+    if (!r.ok) throw new Error(r.status === 401 ? "bad key" : "HTTP " + r.status);
+    const keepNote = {}; for (const i of document.querySelectorAll("#tabContent input[data-ctnote]")) if (i.value) keepNote[i.dataset.ctnote] = i.value;
+    C.d = await r.json(); renderContent();
+    for (const [id, v] of Object.entries(keepNote)) { const i = document.querySelector(`#tabContent input[data-ctnote="${CSS.escape(id)}"]`); if (i) i.value = v; }
+  } catch (e) { if (!C.d) $("tabContent").innerHTML = `<section><h2>Content review</h2><p class="cap">Couldn't load the posts (${esc(e.message)}).</p></section>`; }
+  finally { C.loading = false; }
+}
+async function ctPress(id, action) {
+  const inp = document.querySelector(`#tabContent input[data-ctnote="${CSS.escape(id)}"]`), note = inp ? inp.value.trim() : "";
+  const p = (C.d.posts || []).find((x) => x.id === id); if (!p) return;
+  C.busy.add(id); C.msg[id] = { t: "Sending\u2026" }; renderContent();
+  try {
+    const r = await api("content-decide", { method: "POST", headers: { "Content-Type": "application/json", "X-Mission-Control": "1" }, body: JSON.stringify({ id, action, note }) });
+    let j = {}; try { j = await r.json(); } catch (_e) {}
+    if (r.ok && j.ok) { C.d.decisions = j.decisions || C.d.decisions; C.msg[id] = { t: action === "Undo" ? `Undone and sent to ${p.bot}.` : `Sent to ${p.bot}. This counts for this post only.` }; }
+    else C.msg[id] = { bad: true, t: j.reason || j.error || `Not sent (HTTP ${r.status}). Try again.` };
+  } catch (e) { C.msg[id] = { bad: true, t: "Not sent: " + e.message }; }
+  C.busy.delete(id); renderContent();
+}
+$("tabContent").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-ct]"); if (b) { ctPress(b.dataset.id, b.dataset.ct); return; }
+  const f = e.target.closest("button[data-ctf]"); if (f) { C.filter = f.dataset.ctf; ST.set("mcContentFilter", C.filter); renderContent(); return; }
+  if (e.target.closest("#ctRefresh")) loadContent();
+});
+$("tabContent").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("input[data-ctnote]")) e.preventDefault(); });
+if (MCKEY) loadContent();   // fills the tab badge
+setInterval(() => { if (!document.hidden && !$("tabContent").hidden && !document.querySelector("#tabContent input:focus")) loadContent(); }, 30 * 1000);
 </script>
 </body></html>
