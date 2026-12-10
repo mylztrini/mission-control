@@ -129,6 +129,8 @@ details.oldgrp{margin-top:10px}details.oldgrp>summary{cursor:pointer;font-weight
 .btn.appr{border-color:var(--good,#2e7d32);color:var(--good,#2e7d32)}.btn.decl{border-color:var(--crit,#c0392b);color:var(--crit,#c0392b)}
 .elist .em{border-top:1px solid var(--line-soft,var(--line));padding:8px 0}.elist .em:first-child{border-top:0}.elist .em .hd{font-weight:700;overflow-wrap:anywhere}.elist .em .ask{font-size:13px;margin:2px 0}
 .wk h3{font-size:13px;margin:10px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.wk ul{margin:0;padding-left:18px}.wk li{margin:2px 0;font-size:13.5px;overflow-wrap:anywhere}
+/* Dec 10 2026: Villa stats + money strip moved into the right-hand column on Today; stack the four money cards there on desktop */
+@media (min-width:721px){.sh-right .mstrip{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:720px){.mstrip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mcell{padding:8px 10px}.mcell .b{font-size:14.5px;line-height:1.25}.mcell:not(.nodata) .u{display:none}.mcell .u,.mcell .src{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.mcell .src{font-size:10.5px}.decide input{flex-basis:100%}.item .row{flex-wrap:wrap}}
 .dec{display:inline-block;padding:0 8px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line);margin-right:6px}
 .dec.completed{color:var(--good);border-color:var(--good)}.dec.ignored_forever,.dec.ignored{color:var(--muted)}.dec.hold,.dec.parked{color:var(--warn);border-color:var(--warn)}.dec.assigned,.dec.reviewed,.dec.hidden_until_comment{color:var(--accent-ink);border-color:var(--accent)}
@@ -619,18 +621,8 @@ body.mc-blur #keyGate::after,body.mc-blur #keyGate *::after{content:none !import
   </div>
 
 <div class="big today-only t-move"><div class="onemove" id="oneMove" hidden></div></div>
-<div class="big today-only t-vitals" id="vitalsWrap">
-  <button type="button" class="vitals-toggle" id="vitalsToggle" aria-expanded="false" aria-controls="vitals">
-    <svg class="nav-ico chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5.5 15.5 12 9 18.5"/></svg>
-    <span id="vitalsToggleLabel">Villa stats</span>
-    <span class="vitals-count" id="vitalsCount" hidden></span>
-    <span class="vitals-hint" id="vitalsHint">Show</span>
-  </button>
-  <div class="vitals" id="vitals" role="region" aria-labelledby="vitalsToggleLabel" hidden></div>
-</div>
 <div id="tabToday">
 <div class="fresh" id="fresh" hidden></div>
-<div class="mstrip" id="mstrip" aria-label="Money strip"></div>
 <div class="cols">
   <div class="left"><section>
     <div class="sh"><h2><span id="wTitle">Waiting on me</span><span class="h2n" id="wN" hidden></span><span class="hcount" id="wcount"></span></h2>
@@ -667,6 +659,16 @@ body.mc-blur #keyGate::after,body.mc-blur #keyGate *::after{content:none !import
   <div class="clock"><div id="hdrTime">--</div><div class="day" id="hdrDay"></div><div class="tz">Trinidad time (AST)</div></div>
   <button type="button" class="wstat" id="stat" title="Jump to Waiting on me"><div class="s">Waiting on Miles</div><div class="b need" id="statN">--</div><div class="s2" id="statS"></div></button>
 </div>
+<div class="big today-only t-vitals" id="vitalsWrap">
+  <button type="button" class="vitals-toggle" id="vitalsToggle" aria-expanded="false" aria-controls="vitals">
+    <svg class="nav-ico chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5.5 15.5 12 9 18.5"/></svg>
+    <span id="vitalsToggleLabel">Villa stats</span>
+    <span class="vitals-count" id="vitalsCount" hidden></span>
+    <span class="vitals-hint" id="vitalsHint">Show</span>
+  </button>
+  <div class="vitals" id="vitals" role="region" aria-labelledby="vitalsToggleLabel" hidden></div>
+</div>
+<div class="mstrip today-only" id="mstrip" aria-label="Money strip"></div>
 <section class="big brd today-only" id="boardSec" hidden><h2>The Board Room</h2><p class="cap" id="boardCap"></p><div id="board"></div></section>
 </div>
 </div>
