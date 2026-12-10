@@ -535,6 +535,17 @@ body.mc-blur input.reply,body.mc-blur textarea{filter:blur(8px);pointer-events:n
 body.mc-blur #keyGate,body.mc-blur #keyGate *{color:inherit !important;-webkit-text-fill-color:currentColor !important;filter:none !important;pointer-events:auto !important;user-select:auto !important}
 body.mc-blur #keyGate::after,body.mc-blur #keyGate *::after{content:none !important;display:none !important}
 
+.fresh{margin:0 0 14px;padding:10px 14px;border:1px solid var(--bd,var(--line,#ddd));border-radius:12px;background:var(--card,var(--panel,#fff));font-size:12.5px}
+.fresh .frow{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:2px 0}.fresh .flab{font-weight:700;margin-right:2px}
+.fchip{display:inline-block;padding:2px 9px;border-radius:999px;border:1px solid var(--bd,var(--line,#ccc));background:var(--sub,transparent);white-space:nowrap}
+.fchip.red{border-color:var(--bad,#c0392b);color:var(--bad,#c0392b);font-weight:700}
+.fbad{margin:6px 0 2px;padding:6px 10px;border:1px solid var(--bad,#c0392b);border-radius:8px;color:var(--bad,#c0392b);font-weight:700}
+.flast{color:var(--muted,var(--mut,#888))}.flast.red{color:var(--bad,#c0392b)}
+.bbadge{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--bad,#c0392b);color:#fff;white-space:nowrap}
+.carried{display:inline-block;margin-left:6px;font-size:11.5px;font-style:italic;color:var(--bad,#c0392b)}
+.agetag{margin-left:6px;font-size:11.5px;color:var(--muted,var(--mut,#888))}
+.hcount{font-weight:600;color:var(--muted,var(--mut,#888));font-size:13px;margin-left:8px;white-space:nowrap}
+
 /* Content Review tab (Dec 7 2026) */
 .ct-top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:4px 0 14px}
 .ct-stat{display:inline-flex;gap:6px;align-items:baseline;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);font-size:13px}.ct-stat b{font:700 18px var(--font-mono)}
@@ -618,10 +629,11 @@ body.mc-blur #keyGate::after,body.mc-blur #keyGate *::after{content:none !import
   <div class="vitals" id="vitals" role="region" aria-labelledby="vitalsToggleLabel" hidden></div>
 </div>
 <div id="tabToday">
+<div class="fresh" id="fresh" hidden></div>
 <div class="mstrip" id="mstrip" aria-label="Money strip"></div>
 <div class="cols">
   <div class="left"><section>
-    <div class="sh"><h2><span id="wTitle">Waiting on me</span><span class="h2n" id="wN" hidden></span></h2>
+    <div class="sh"><h2><span id="wTitle">Waiting on me</span><span class="h2n" id="wN" hidden></span><span class="hcount" id="wcount"></span></h2>
       <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
         <div class="viewseg" role="group" aria-label="Which items"><button type="button" id="vTop" aria-pressed="true">Top 10</button><button type="button" id="vAll" aria-pressed="false">Show all</button></div>
         <label class="tog"><input type="checkbox" id="showIgn"><span id="showIgnLbl">Show ignored (0)</span></label>
@@ -902,14 +914,66 @@ const parkedOf = (it) => !!(it.hold && (it.hold.decision === "hold" || it.hold.d
 const holdLabel = (it) => (it.hold ? decLabel(it.hold) : "");
 const holdTitle = (it) => (it.hold ? [decLabel(it.hold), it.hold.note, it.hold.by, it.hold.at ? hdWhen(it.hold.at) : ""].filter(Boolean).join(" · ") : "");
 const needsYou = () => (D.waiting || []).filter((i) => !parkedOf(i));
+
+// Freshness + blocked on you (Dec 4 2026): header from D.freshness (real read times per source), per-card age and "carried from" flag, blocked badge.
+const fAst = (t) => new Date(t).toLocaleString("en-US", { timeZone: "America/Port_of_Spain", weekday: "short", hour: "numeric", minute: "2-digit" }).replace(",", "");
+const fAge = (t) => { const h = (Date.now() - t) / 3600e3; return h < 1 ? `${Math.max(0, Math.round(h * 60))} min` : h < 48 ? `${Math.round(h * 10) / 10} h` : `${Math.round(h / 24)} d`; };
+const hAge = (h) => (h == null ? "" : h < 1 ? `${Math.max(1, Math.round(h * 60))} min old` : h < 48 ? `${Math.round(h)} h old` : `${Math.round(h / 24)} d old`);
+const staleLimitMs = () => (((D.freshness || {}).stale_after_h) || 6) * 3600e3;
+const srcLast = (key) => { const s = ((D.freshness || {}).sources || []).find((x) => x.key === key); return s && s.last_good ? Date.parse(s.last_good) : null; };
+function carriedFrom(it) { // null = read recently enough; {t} = carried forward because its source was not re-read within the limit
+  if (!it.source) return null;
+  const t = Math.max(Date.parse(it.read_at || "") || 0, srcLast(it.source) || 0) || null;
+  return !t || Date.now() - t > staleLimitMs() ? { t } : null;
+}
+const blockedItems = () => (D.waiting || []).filter((i) => i.blocked && !parkedOf(i) && !(sent.get(i.key) || {}).ok);
+function waitingCountLabel() {
+  const live = (D.waiting || []).filter((i) => !parkedOf(i) && !(sent.get(i.key) || {}).ok), n = live.length, b = blockedItems().length;
+  const ready = D.asks_summary && (D.asks_summary.proper ?? D.asks_summary.top10);
+  return [n === 1 ? "1 item" : `${n} items`, ready != null ? `${ready} ready` : null, b ? `${b} blocked on you` : null].filter(Boolean).join(" · ");
+}
+function itemBadges(it) {
+  const c = carriedFrom(it);
+  return (it.blocked ? `<span class="bbadge" title="Blocked on you: the bot or task is explicitly waiting on you${it.blocked_by ? " (" + esc(it.blocked_by) + ")" : ""}">BLOCKED ON YOU</span>` : "")
+    + (c ? `<span class="carried" title="Its source was not re-read within ${(D.freshness || {}).stale_after_h || 6} h, so this is the last known state">carried from ${c.t ? esc(fAst(c.t)) + " AST" : "an unknown read time"}</span>` : "")
+    + (it.age_h != null ? `<span class="agetag">${esc(hAge(it.age_h))}</span>` : "");
+}
+// Daily check from the box (asana-assigned.js): tasks assigned to Miles in Asana vs shown on this board. A gap, or no check in 36 h, is red.
+function assignedCheckHtml(c) {
+  if (c === undefined) return "";
+  if (!c) return `<div class="fbad">Assigned-to-you check has not run yet.</div>`;
+  const when = fAst(Date.parse(c.checked_at));
+  if (c.gap > 0) return `<div class="fbad">Gap: ${c.gap} of ${c.asana} tasks assigned to you in Asana are not on this board (checked ${esc(when)} AST)${c.missing && c.missing.length ? ": " + esc(c.missing.join(", ")) : ""}.</div>`;
+  return `<div class="frow"><span class="flast ${c.old ? "red" : ""}">Assigned to you: Asana ${c.asana} · on board ${c.shown}${c.dismissed ? " · dismissed " + c.dismissed : ""} · no gap (checked ${esc(when)} AST${c.old ? ", over 36 h ago" : ""})</span></div>`;
+}
+function renderFresh() {
+  const el = $("fresh"), F = D.freshness; if (!el) return;
+  if (!F) { el.hidden = true; return; }
+  el.hidden = false;
+  const lim = staleLimitMs(), now = Date.now();
+  const chips = F.sources.map((s) => {
+    const t = s.last_good ? Date.parse(s.last_good) : null, red = !t || now - t > lim || s.failing;
+    const tip = [s.via, red && t && now - t > lim ? `over ${F.stale_after_h} h old` : "", s.failing ? "last read failed" : ""].filter(Boolean).join(" · ");
+    return `<span class="fchip ${red ? "red" : ""}" title="${esc(tip)}"><b>${esc(s.label)}</b> ${t ? esc(fAst(t)) + " AST · " + esc(fAge(t)) + " ago" : "never read"}</span>`;
+  }).join("");
+  const b = blockedItems().length, br = F.bot_read || {};
+  const fails = F.sources.filter((s) => s.last_failure).sort((a, c) => Date.parse(c.last_failure.at) - Date.parse(a.last_failure.at)), lf = fails[0];
+  el.innerHTML = `<div class="frow"><span class="flab">Last read</span>${chips}</div>`
+    + (br.line ? `<div class="fbad">${esc(br.line)}</div>` : "") + assignedCheckHtml(F.assigned_check)
+    + `<div class="frow">${b ? `<span class="bbadge" style="margin-left:0">${b} blocked on you</span>` : `<span class="flast">0 blocked on you</span>`}`
+    + (lf ? `<span class="flast ${lf.failing ? "red" : ""}">Last failure: ${esc(lf.label)}, ${esc(fAst(Date.parse(lf.last_failure.at)))} AST: ${esc(lf.last_failure.error)}</span>` : `<span class="flast">No read failures on record.</span>`) + `</div>`;
+}
+
 function renderWaitingHead() {
-  const w = D.waiting, chats = w.filter((i) => !i.stale).length, also = w.filter((i) => !i.stale && i.card).length;
+  const w = D.waiting, chats = w.filter((i) => !i.asana_only).length, also = w.filter((i) => !i.asana_only && i.card).length;
   const sl = w.filter((i) => String(i.botId || "").startsWith("brain:")).length;
   $("wcap").textContent = `From the bots' chats and Asana (hourly), plus ${sl} unanswered Slack and email ask${sl === 1 ? "" : "s"} from the 7:35 AM engine run. Answer buttons send straight to JARVIS. Ignore hides for this view; tell JARVIS to remove an item for good.`;
   $("warn").hidden = !!D.configured;
   $("warn").textContent = "Not connected to JARVIS: presses are saved to the outbox only.";
   $("showIgnLbl").textContent = `Show ignored (${w.filter((i) => ignored.has(i.key)).length})`;
   renderBoardAsOf();
+  $("wcount").textContent = waitingCountLabel();
+  renderFresh();
 }
 // Asana board copy freshness (Nov 16 2026): "board as of <time AST>", red warning once the copy is over 2 hours old.
 function renderBoardAsOf() {
@@ -976,30 +1040,37 @@ function askBlock(it) {
   return out.join("");
 }
 const isOld = (i) => { const t = touchedMs(i); return !!t && Date.now() - t > WEEK_MS; };
+// Tasks assigned to Miles anywhere in Asana (box: asana-assigned.js, flag assigned_me). Project (or My Tasks), assigned date and age in days; 30+ days go in one collapsible group.
+const asgDays = (i) => Math.max(0, Math.floor((Date.now() - (Date.parse(i.assigned_at || "") || Date.now())) / 864e5));
+const isStaleAssigned = (i) => !!i.assigned_me && asgDays(i) > 30;
+const asgDate = (i) => new Date(i.assigned_at).toLocaleDateString("en-US", { timeZone: "America/Port_of_Spain", month: "short", day: "numeric", year: "numeric" });
+const metaWho = (it) => (it.assigned_me ? esc(it.bot) + " · assigned " + esc(asgDate(it)) + " · " + asgDays(it) + " d" : esc(it.bot) + " · " + esc(it.when));
+const asanaUrl = (it) => (/^https:\/\/app\.asana\.com\//.test(it.url || "") ? it.url : "https://app.asana.com/0/0/" + it.card);
 function renderWaiting() {
   renderWaitingHead();
   const w = D.waiting, showIgn = $("showIgn").checked, blurAll = $("blurAll").checked;
-  // Sorted by last touched (newest first); anything untouched for 7 days is faded and collapsed at the bottom.
-  const all = w.filter((i) => (showIgn || !ignored.has(i.key)) && !(sent.get(i.key) || {}).ok).sort((a, b) => touchedMs(b) - touchedMs(a));
+  // Sorted by reference number, highest first (Top 10 membership is still ranked by value); anything untouched for 7 days is faded and collapsed at the bottom.
+  const all = w.filter((i) => (showIgn || !ignored.has(i.key)) && !(sent.get(i.key) || {}).ok).slice().sort((a, b) => (Number(b.number) || 0) - (Number(a.number) || 0) || String(a.key || '').localeCompare(String(b.key || '')));
   const top = VIEW === "top" && Array.isArray(D.top10); // older payloads without top10 show everything
-  const items = top ? topItems(all) : all;
+  const asg = all.filter((i) => i.assigned_me), staleA = asg.filter(isStaleAssigned), recentA = asg.filter((i) => !isStaleAssigned(i)), base = all.filter((i) => !i.assigned_me);
+  const items = top ? topItems(base).slice().sort((a, b) => (Number(b.number) || 0) - (Number(a.number) || 0) || String(a.key || '').localeCompare(String(b.key || ''))) : base;
   const fresh = top ? items : items.filter((i) => !isOld(i)), stale = top ? [] : items.filter(isOld);
   $("vTop").setAttribute("aria-pressed", String(top)); $("vAll").setAttribute("aria-pressed", String(!top));
   $("wTitle").textContent = top ? "Top 10 asks" : "Waiting on me (all)";
   WSHOWN = top ? items.length : null; $("wN").textContent = top ? items.length : all.length; $("wN").hidden = top ? false : !all.length;
   const card = (it) => {
     const k = esc(it.key), ig = ignored.has(it.key), bl = blurAll || hidden.has(it.key), s = sent.get(it.key);
-    return `<div class="item ${it.stale ? "stale" : ""} ${ig ? "ign" : ""} ${bl ? "blur" : ""} ${s && s.ok ? "sent" : ""} ${parkedOf(it) ? "held" : ""} ${isOld(it) ? "old" : ""}" data-k="${k}"><div class="nrow"><div class="num mc-sensitive" data-mc-sensitive="id">${it.number ? "#" + it.number : ""}</div><div class="nbody">
-      <div class="meta">${it.src ? `<span class="src ${esc(it.src)}">${esc(it.src.toUpperCase())}</span>` : ""}${esc(it.bot)} · ${esc(it.when)}${it.stale ? " · <i>Asana only, may be stale</i>" : ""}<span class="hbadge ${it.hold ? esc(it.hold.decision) : ""}" title="${esc(holdTitle(it))}">${esc(holdLabel(it))}</span><span class="badge">${esc(it.status || "")}</span></div>
+    return `<div class="item ${it.asana_only ? "stale" : ""} ${ig ? "ign" : ""} ${bl ? "blur" : ""} ${s && s.ok ? "sent" : ""} ${parkedOf(it) ? "held" : ""} ${isOld(it) ? "old" : ""}" data-k="${k}"><div class="nrow"><div class="num mc-sensitive" data-mc-sensitive="id">${it.number ? "#" + it.number : ""}</div><div class="nbody">
+      <div class="meta">${it.src ? `<span class="src ${esc(it.src)}">${esc(it.src.toUpperCase())}</span>` : ""}${metaWho(it)}${it.asana_only ? " · <i>Asana only, may be stale</i>" : ""}${itemBadges(it)}<span class="hbadge ${it.hold ? esc(it.hold.decision) : ""}" title="${esc(holdTitle(it))}">${esc(holdLabel(it))}</span><span class="badge">${esc(it.status || "")}</span></div>
       <div class="txt mc-sensitive" data-mc-sensitive="text">${esc(it.text)}</div>
       <div class="row">
-        ${String(it.botId || "").startsWith("brain:") ? (it.url ? `<a class="btn p" target="_blank" rel="noreferrer" href="${esc(it.url)}">Open</a>` : "") : `<a class="btn p" href="${CHAT(it.botId)}">Open</a>`}
+        ${it.assigned_me ? `<a class="btn p" target="_blank" rel="noreferrer" href="${esc(asanaUrl(it))}">Open in Asana</a>` : String(it.botId || "").startsWith("brain:") ? (it.url ? `<a class="btn p" target="_blank" rel="noreferrer" href="${esc(it.url)}">Open</a>` : "") : `<a class="btn p" href="${CHAT(it.botId)}">Open</a>`}
         <button class="btn" data-eye title="${bl ? "Show" : "Blur for privacy"}" aria-label="${bl ? "Show item" : "Blur item"}">${bl ? "🙈" : "👁"}</button>
         <button class="btn" data-ign>${ig ? "Restore" : "Ignore"}</button>
-        ${it.card ? `<a class="btn l" target="_blank" rel="noreferrer" href="${esc(D.card_base + it.card)}">Asana card</a>` : ""}
+        ${it.card && !it.assigned_me ? `<a class="btn l" target="_blank" rel="noreferrer" href="${esc(D.card_base + it.card)}">Asana card</a>` : ""}
       </div>
       ${askBlock(it)}
-      ${it.card && /^\d{10,20}$/.test(it.card) ? `<div class="decide"><input class="dreply" placeholder="Optional one-line reply (posted on the Asana card)" maxlength="200" aria-label="Optional reply">
+      ${it.card && !it.assigned_me && /^\d{10,20}$/.test(it.card) ? `<div class="decide"><input class="dreply" placeholder="Optional one-line reply (posted on the Asana card)" maxlength="200" aria-label="Optional reply">
         <button class="btn appr" data-dec="approve" title="Comment on the card and move it to In progress">Approve</button>
         <button class="btn decl" data-dec="decline" title="Comment on the card, move it to Done and complete it">Decline</button>
         <select class="snz" aria-label="Snooze for"><option value="1d">1 day</option><option value="3d">3 days</option><option value="1w">1 week</option></select><button class="btn" data-dec="snooze" title="Hide until then; the card stays in Waiting on Miles">Snooze</button>
@@ -1011,10 +1082,13 @@ function renderWaiting() {
   const C = countsNow();
   const empty = top ? `<p class="cap" id="wCounts">No proper asks right now, so the Top 10 is empty (0 ready). ${C.needs_proper_ask ? `${plural(C.needs_proper_ask, "real ask needs", "real asks need")} a proper ask (a clear question, options and a due date). ` : ""}${C.other ? `${C.other} other open item${C.other === 1 ? "" : "s"} (check-backs, Slack/email asks, chats). ` : ""}<button type="button" class="btn" data-view="all">Show all ${C.total}</button></p>`
     : `<p class="cap">Everything is ignored for this view. Tick "Show ignored" to bring items back.</p>`;
+  const grp = (cls, title, tip, list, open) => (list.length ? `<details class="oldgrp ${cls}"${open ? " open" : ""}><summary title="${esc(tip)}">${esc(title)} (${list.length})</summary>${list.map(card).join("")}</details>` : "");
+  const groups = grp("asgrecent", "Assigned to you, last 30 days", "Tasks assigned to you in Asana (any project or My Tasks) in the last 30 days", recentA, !top) + grp("asgstale", "Stale, assigned to you", "Assigned to you in Asana more than 30 days ago: sweep them in one sitting (complete, reassign or Ignore for good)", staleA, false);
   $("wlist").innerHTML = items.length ? fresh.map(card).join("")
     + (stale.length ? `<details class="oldgrp"><summary>Untouched for 7+ days (${stale.length})</summary>${stale.map(card).join("")}</details>` : "")
     + (top && C.total > items.length ? `<p class="cap" id="wCounts">${C.total - items.length} more open item${C.total - items.length === 1 ? "" : "s"}: ${plural(C.needs_proper_ask, "real ask", "real asks")} flagged "needs a proper ask" and ${C.other} other. <button type="button" class="btn" data-view="all">Show all ${C.total}</button></p>` : "")
-    : empty;
+    + groups
+    : (groups || empty);
   if (!top) $("wlist").insertAdjacentHTML("afterbegin", `<p class="cap" id="wCounts">All ${C.total} open items: ${countsLine(C)}. ${OTHER_HINT}</p>`);
   try { renderHero(); } catch (e) { console.error(e); }
 }
@@ -1636,7 +1710,7 @@ function renderRest() {
   $("routines").closest("section").hidden = !Array.isArray(D.routines) || !D.routines.length; // omitted when the routine list is over 7 days old
   $("rcap").textContent = D.captions.routines;
   $("routines").innerHTML = (D.routines || []).map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("");
-  const w = needsYou(), chats = w.filter((i) => !i.stale).length, held = (D.waiting || []).length - w.length;
+  const w = needsYou(), chats = w.filter((i) => !i.asana_only).length, held = (D.waiting || []).length - w.length;
   const C = countsNow();
   $("statN").textContent = C.real_asks;
   $("statS").textContent = `${C.real_asks === 1 ? "real ask" : "real asks"} · ${C.ready} ready (Top 10) · ${C.needs_proper_ask} need${C.needs_proper_ask === 1 ? "s" : ""} a proper ask · ${C.other} other` + (held ? ` · ${held} on hold or parked` : "");
