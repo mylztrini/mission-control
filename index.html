@@ -51,6 +51,12 @@ h1{font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.03;margin:0;le
 .pill:hover{background:color-mix(in oklab,var(--accent) 34%,var(--surface))}.pill:disabled{opacity:.6;cursor:default}
 .ab-lab{font-size:12px;color:var(--muted)}
 #aPlayer{width:100%;max-width:420px;height:36px}
+.home-brief{margin:14px 0 2px;padding:12px 14px 14px;max-width:520px;border:1px solid var(--line);border-radius:14px;background:var(--glass);box-shadow:var(--shadow)}
+.home-brief-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 8px}
+.home-brief-kicker{font:700 11px var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent-ink)}
+.home-brief .ab-lab{font-size:13px;color:var(--muted)}
+.home-brief audio{display:block;width:100%;height:40px}
+
 .topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 20px;margin-bottom:18px}.topbar .ribbon{margin-bottom:0}
 .nowbox{display:flex;align-items:stretch;gap:12px;margin-left:auto}
 .clock{text-align:right;font-variant-numeric:tabular-nums;border:1px solid var(--bd);border-radius:14px;padding:10px 16px;background:var(--surface-2)}
@@ -618,6 +624,13 @@ body.mc-blur #keyGate::after,body.mc-blur #keyGate *::after{content:none !import
       <div class="row"><button type="submit" id="kgGo">Open</button><label class="rm"><input type="checkbox" id="kgRemember" checked> Remember on this device</label></div>
       <p class="err" id="kgErr" hidden></p>
     </form>
+    <section class="home-brief" id="homeBrief" aria-label="Morning audio brief" hidden>
+      <div class="home-brief-top">
+        <span class="home-brief-kicker">Morning audio brief</span>
+        <span class="ab-lab" id="homeBriefLab">Loading the latest brief…</span>
+      </div>
+      <audio id="homeBriefPlayer" controls preload="metadata"></audio>
+    </section>
   </div>
 
 <div class="big today-only t-move"><div class="onemove" id="oneMove" hidden></div></div>
@@ -2057,16 +2070,48 @@ async function load(force) {
 }
 
 // Latest JARVIS audio brief. <audio> can't send headers, so fetch the mp3 with X-MC-Key (never in a URL) and play a blob.
+// The homepage player (#homeBriefPlayer) loads that same latest file on open, so each weekday audio run shows up here
+// without a page edit. The Tools button still plays the older nav player.
 const A = { file: null, url: null, loading: false };
+const H = { file: null, url: null, loading: false };
+function setBriefLabels(text) {
+  if ($("aLab")) $("aLab").textContent = text || "";
+  if ($("homeBriefLab")) $("homeBriefLab").textContent = text || "";
+}
 async function audioMeta() {
   if (!MCKEY) return;
   try {
     const r = await api("audio/meta");
-    if (!r.ok) { $("aLab").textContent = r.status === 503 ? "Audio brief not set up yet." : ""; return; }
+    if (!r.ok) { setBriefLabels(r.status === 503 ? "Audio brief not set up yet." : ""); return; }
     const j = await r.json();
-    $("aLab").textContent = j.label || "";
+    setBriefLabels(j.label || "");
     if (A.file && j.file && j.file !== A.file && A.url) { URL.revokeObjectURL(A.url); A.url = null; $("aPlayer").removeAttribute("src"); }
+    if (H.file && j.file && j.file !== H.file) {
+      if (H.url) URL.revokeObjectURL(H.url);
+      H.url = null; H.file = null;
+      const hp = $("homeBriefPlayer"); if (hp) hp.removeAttribute("src");
+      embedHomeBrief();
+    }
   } catch (_e) {}
+}
+async function embedHomeBrief() {
+  const p = $("homeBriefPlayer");
+  const box = $("homeBrief");
+  if (box && MCKEY) box.hidden = false;
+  if (!p || !MCKEY || H.loading || H.url) return;
+  H.loading = true;
+  try {
+    const r = await api("audio/latest");
+    if (!r.ok) throw new Error(r.status === 404 ? "no brief found" : r.status === 503 ? "not set up yet" : `error ${r.status}`);
+    const blob = await r.blob();
+    H.file = r.headers.get("X-Audio-File");
+    const lab = decodeURIComponent(r.headers.get("X-Audio-Label") || "");
+    if (lab) setBriefLabels(lab);
+    H.url = URL.createObjectURL(blob.type ? blob : new Blob([blob], { type: "audio/mpeg" }));
+    p.src = H.url;
+  } catch (e) {
+    setBriefLabels(`Couldn't load the audio (${e.message}).`);
+  } finally { H.loading = false; }
 }
 $("aBtn").addEventListener("click", async () => {
   const p = $("aPlayer");
@@ -2078,12 +2123,12 @@ $("aBtn").addEventListener("click", async () => {
     if (!r.ok) throw new Error(r.status === 404 ? "no brief found" : r.status === 503 ? "not set up yet" : `error ${r.status}`);
     const blob = await r.blob();
     A.file = r.headers.get("X-Audio-File");
-    const lab = decodeURIComponent(r.headers.get("X-Audio-Label") || ""); if (lab) $("aLab").textContent = lab;
+    const lab = decodeURIComponent(r.headers.get("X-Audio-Label") || ""); if (lab) setBriefLabels(lab);
     A.url = URL.createObjectURL(blob.type ? blob : new Blob([blob], { type: "audio/mpeg" }));
     p.src = A.url; p.hidden = false;
     await p.play().catch(() => {});
     pillLabel($("aBtn"), "Latest JARVIS brief");
-  } catch (e) { pillLabel($("aBtn"), "Play the latest JARVIS brief"); $("aLab").textContent = `Couldn't load the audio (${e.message}).`; }
+  } catch (e) { pillLabel($("aBtn"), "Play the latest JARVIS brief"); setBriefLabels(`Couldn't load the audio (${e.message}).`); }
   finally { A.loading = false; $("aBtn").disabled = false; }
 });
 // Daily Update button: only on click, ask the function (MC key in a header) for the daily-update link with its own
@@ -2113,7 +2158,7 @@ $("keyGate").addEventListener("submit", (e) => {
   else { location.hash = "k=" + encodeURIComponent(k); location.reload(); } // storage blocked: this tab only
 });
 if (!MCKEY) showGate("missing");
-else { $("phoneSetup").hidden = false; audioMeta(); firstLoad(); }
+else { $("phoneSetup").hidden = false; audioMeta(); embedHomeBrief(); firstLoad(); }
 function firstLoad() {
   mcHideErr(); if (!D) $("summary").textContent = "Loading…";
   const wd = setTimeout(() => { if (!D) mcShowErr("Still waiting for the server after 12 seconds. Check the internet connection, then press Retry.", "Mission Control is taking a while."); }, 12000);
